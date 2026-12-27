@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gamified Life">
+<meta name="description" content="Transforme sua vida em uma jornada RPG. Ganhe XP, suba de nível e conquiste seus objetivos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<title>Gamified Life</title>
+<script src="fit.js"></script>
+</head>
+<body>
+
+<!-- ============ TELA DE LOGIN ============ -->
+<div id="screen-login" class="screen screen-login">
+  <div class="login-bg">
+    <div class="login-bg-glow"></div>
+    <div class="login-stars"></div>
+  </div>
+
+  <div class="login-content">
+    <div class="login-logo">
+      <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+        <defs>
+          <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8b7cf6"/>
+            <stop offset="100%" stop-color="#6c5ce7"/>
+          </linearGradient>
+          <filter id="logoGlow">
+            <feGaussianBlur stdDeviation="3.2" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <circle cx="60" cy="60" r="52" fill="url(#logoGrad)" filter="url(#logoGlow)"/>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="#00cec9" stroke-width="2" stroke-dasharray="6 8" opacity="0.6"/>
+        <text x="60" y="72" font-size="40" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="700" fill="#fff">GL</text>
+      </svg>
+      <h1 class="login-title">GAMIFIED <span>LIFE</span></h1>
+      <p class="login-subtitle">Sua vida é a maior campanha que você vai jogar</p>
+    </div>
+
+    <form id="form-login" class="login-form" autocomplete="off">
+      <div class="avatar-select-label">Escolha sua classe</div>
+      <div id="avatar-selector" class="avatar-selector">
+        <button type="button" class="avatar-option selected" data-avatar="🧙‍♂️" aria-label="Mago">
+          <span class="avatar-emoji">🧙‍♂️</span>
+          <span class="avatar-name">Mago</span>
+        </button>
+        <button type="button" class="avatar-option" data-avatar="⚔️" aria-label="Guerreiro">
+          <span class="avatar-emoji">⚔️</span>
+          <span class="avatar-name">Guerreiro</span>
+        </button>
+        <button type="button" class="avatar-option" data-avatar="🛡️" aria-label="Paladino">
+          <span class="avatar-emoji">🛡️</span>
+          <span class="avatar-name">Paladino</span>
+        </button>
+        <button type="button" class="avatar-option" data-avatar="🏹" aria-label="Arqueiro">
+          <span class="avatar-emoji">🏹</span>
+          <span class="avatar-name">Arqueiro</span>
+        </button>
+        <button type="button" class="avatar-option" data-avatar="🔮" aria-label="Vidente">
+          <span class="avatar-emoji">🔮</span>
+          <span class="avatar-name">Vidente</span>
+        </button>
+        <button type="button" class="avatar-option" data-avatar="🗡️" aria-label="Assassino">
+          <span class="avatar-emoji">🗡️</span>
+          <span class="avatar-name">Assassino</span>
+        </button>
+      </div>
+
+      <label class="field-label" for="input-player-name">Nome do jogador</label>
+      <input type="text" id="input-player-name" class="input-field" placeholder="Como você quer ser chamado?" maxlength="20" required>
+
+      <button type="submit" id="btn-start-journey" class="btn btn-primary btn-block btn-glow">
+        Iniciar Jornada
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ APP PRINCIPAL ============ -->
+<div id="screen-app" class="screen screen-app hidden">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <button id="btn-menu" class="icon-btn" aria-label="Abrir menu">
+      <span class="hamburger"><span></span><span></span><span></span></span>
+    </button>
+
+    <div class="header-player">
+      <span id="header-avatar" class="header-avatar">🧙‍♂️</span>
+      <div class="header-player-info">
+        <span id="header-name" class="header-name">Jogador</span>
+        <span id="header-level" class="header-level">Nível 1</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="header-xp-total">
+        <span class="xp-total-icon">✦</span>
+        <span id="header-xp-total">0 XP</span>
+      </div>
+      <button id="btn-notifications" class="icon-btn" aria-label="Notificações">
+        <span class="notif-icon">🔔</span>
+        <span id="notif-badge" class="notif-badge hidden">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="main-content" class="main-content">
+    <!-- Páginas internas são renderizadas dinamicamente via JS -->
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-page="dashboard">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Início</span>
+    </button>
+    <button class="nav-item" data-page="areas">
+      <span class="nav-icon">🗺️</span>
+      <span class="nav-label">Áreas</span>
+    </button>
+    <button class="nav-item" data-page="tasks">
+      <span class="nav-icon">✅</span>
+      <span class="nav-label">Tarefas</span>
+    </button>
+    <button class="nav-item" data-page="goals">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">Metas</span>
+    </button>
+    <button class="nav-item" data-page="routine">
+      <span class="nav-icon">🔁</span>
+      <span class="nav-label">Rotina</span>
+    </button>
+  </nav>
+
+  <!-- SIDEBAR MENU -->
+  <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <span id="sidebar-avatar" class="sidebar-avatar">🧙‍♂️</span>
+      <div>
+        <div id="sidebar-name" class="sidebar-name">Jogador</div>
+        <div id="sidebar-title" class="sidebar-title">Novato</div>
+      </div>
+    </div>
+    <div class="sidebar-scroll">
+      <nav class="sidebar-nav">
+        <button class="sidebar-link" data-page="dashboard">🏠 Início</button>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">🌱 Crescimento</div>
+          <button class="sidebar-link" data-page="areas">🗺️ Áreas</button>
+          <button class="sidebar-link" data-page="goals">🎯 Metas</button>
+          <button class="sidebar-link" data-page="skilltree">🌳 Árvore de Metas</button>
+          <button class="sidebar-link" data-page="missions">🧩 Missões</button>
+          <button class="sidebar-link" data-page="achievements">🏆 Conquistas</button>
+          <button class="sidebar-link" data-page="milestones">🚩 Marcos</button>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">⚔️ Produtividade</div>
+          <button class="sidebar-link" data-page="tasks">✅ Tarefas</button>
+          <button class="sidebar-link" data-page="habits">🔥 Hábitos</button>
+          <button class="sidebar-link" data-page="routine">🔁 Rotina</button>
+          <button class="sidebar-link" data-page="planning">🗓️ Planejamento</button>
+          <button class="sidebar-link" data-page="systems">⚙️ GL Systems</button>
+          <button class="sidebar-link" data-page="calendar">📅 Calendário</button>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">📖 Estudo</div>
+          <button class="sidebar-link" data-page="study">📖 Estudo</button>
+          <button class="sidebar-link" data-page="studyplan">📘 Plano de Estudos</button>
+          <button class="sidebar-link" data-page="school">🎓 Escola</button>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">💰 Gestão</div>
+          <button class="sidebar-link" data-page="finance">💰 Finanças</button>
+          <button class="sidebar-link" data-page="stats">📊 Estatísticas</button>
+          <button class="sidebar-link" data-page="timeline">🕒 Timeline</button>
+          <button class="sidebar-link" data-page="shop">🛒 Loja</button>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">🧠 Bem-estar</div>
+          <button class="sidebar-link" data-page="diary">📔 Diário</button>
+          <button class="sidebar-link" data-page="reflection">💭 Reflexão</button>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">🎨 Perfil &amp; Sistema</div>
+          <button class="sidebar-link" data-page="avatar">🧝 Avatar</button>
+          <button class="sidebar-link" data-page="customize">🎨 Personalização</button>
+          <button class="sidebar-link" data-page="settings">⚙️ Configurações</button>
+        </div>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-app">Gamified Life v1</div>
+      <div class="sidebar-footer-dev">Desenvolvido por Yuren Mathe</div>
+    </div>
+  </aside>
+
+  <!-- PAINEL DE NOTIFICAÇÕES -->
+  <div id="notif-overlay" class="sidebar-overlay hidden"></div>
+  <aside id="notif-panel" class="notif-panel">
+    <div class="notif-panel-header">
+      <h3>Notificações</h3>
+      <button id="btn-clear-notifs" class="btn-text">Limpar tudo</button>
+    </div>
+    <div id="notif-list" class="notif-list">
+      <div class="empty-state">
+        <span class="empty-icon">📭</span>
+        <p>Nenhuma notificação ainda</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MODAL GENÉRICO -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-box" class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Título</h3>
+        <button id="btn-modal-close" class="icon-btn" aria-label="Fechar">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL LEVEL UP -->
+  <div id="levelup-overlay" class="levelup-overlay hidden">
+    <div id="confetti-container" class="confetti-container"></div>
+    <div class="levelup-modal">
+      <div class="levelup-burst"></div>
+      <div class="levelup-icon">⭐</div>
+      <div class="levelup-label">LEVEL UP!</div>
+      <div id="levelup-newlevel" class="levelup-newlevel">Nível 2</div>
+      <div id="levelup-title" class="levelup-title-earned hidden"></div>
+      <button id="btn-levelup-close" class="btn btn-primary btn-glow">Continuar</button>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ASSISTENTE INTELIGENTE (flutuante, visível em todas as telas do app) -->
+  <button id="btn-assistant-fab" class="assistant-fab" aria-label="Abrir assistente">
+    <span class="assistant-fab-icon">🤖</span>
+    <span id="assistant-fab-badge" class="notif-badge hidden">!</span>
+  </button>
+
+  <div id="assistant-overlay" class="sidebar-overlay hidden"></div>
+  <aside id="assistant-panel" class="assistant-panel">
+    <div class="assistant-header">
+      <span class="assistant-avatar">🤖</span>
+      <div class="assistant-header-info">
+        <div class="assistant-name">Assistente GL</div>
+        <div class="assistant-status"><span class="assistant-status-dot"></span>Online</div>
+      </div>
+      <button id="btn-assistant-close" class="icon-btn" aria-label="Fechar assistente">✕</button>
+    </div>
+
+    <div class="assistant-quick-actions" id="assistant-quick-actions">
+      <button class="assistant-quick-btn" data-intent="priorities">🎯 Prioridades</button>
+      <button class="assistant-quick-btn" data-intent="overdue">⏰ Atrasos</button>
+      <button class="assistant-quick-btn" data-intent="study">📖 Estudo</button>
+      <button class="assistant-quick-btn" data-intent="motivate">💪 Motivar</button>
+      <button class="assistant-quick-btn" data-intent="report">📊 Relatório</button>
+      <button class="assistant-quick-btn" data-intent="finance">💰 Finanças</button>
+      <button class="assistant-quick-btn" data-intent="tips">💡 Dicas</button>
+      <button class="assistant-quick-btn" data-intent="closest_achievement">🏆 Quase lá</button>
+      <button class="assistant-quick-btn" data-intent="coins">🪙 Moedas</button>
+      <button class="assistant-quick-btn" data-intent="streaks">🔥 Sequências</button>
+    </div>
+
+    <div id="assistant-messages" class="assistant-messages"></div>
+
+    <div class="assistant-input-row">
+      <input type="text" id="assistant-input" class="input-field" placeholder="Pergunte alguma coisa...">
+      <button id="btn-assistant-send" class="icon-btn assistant-send-btn" aria-label="Enviar">➤</button>
+    </div>
+  </aside>
+
+</div>
+
+<script src="app.js"></script>
+<script src="systems.js"></script>
+<script src="milestones.js"></script>
+<script src="ai.js"></script>
+<script src="sync.js"></script>
+<script src="produtividade.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {
+        // Falha silenciosa: app continua funcionando normalmente sem cache offline
+      });
+    });
+  }
+</script>
+</body>
+</html>
