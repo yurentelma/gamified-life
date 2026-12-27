@@ -1,8 +1,10 @@
 /* GL Milestones — registo de resultados verificáveis e evidências.
    Dados guardados no objeto principal da aplicação e sincronizados com a conta. */
 (() => {
-  const app = window.app;
-  if (!app) return;
+  // app.js declara `app` como const global. Em scripts clássicos essa
+  // variável é partilhada, mas não é publicada automaticamente em window.
+  // Usamos diretamente a variável global, tal como systems.js faz.
+  if (typeof app === 'undefined' || !app) return;
 
   const esc = value => app.escapeHtml(value ?? '');
   const dateLabel = value => {
