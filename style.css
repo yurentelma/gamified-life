@@ -2139,37 +2139,3 @@ body.light-mode .login-stars { opacity: 0.25; }
 
   .header-name { font-size: 14.5px; }
 }
-
-
-/* GL Milestones */
-.gl-milestone-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
-.gl-milestone-stat{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;padding:12px;min-width:0}
-.gl-milestone-stat span{display:block;color:var(--text-muted);font-size:11px;margin-bottom:5px}
-.gl-milestone-stat strong{font-size:22px;font-weight:700}
-.gl-milestone-guidance{padding:13px 15px;margin:12px 0 16px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-card);color:var(--text-secondary);font-size:13px;line-height:1.55}
-.gl-milestone-guidance strong{color:var(--text-primary)}
-.gl-milestone-filters{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 16px}
-.gl-milestones-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:13px}
-.gl-milestone-card{padding:16px;min-width:0}
-.gl-milestone-card h3{font-size:16px;line-height:1.35;margin:10px 0 6px;overflow-wrap:anywhere}
-.gl-milestone-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.gl-milestone-status{display:inline-flex;align-items:center;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:700;background:var(--bg-secondary);color:var(--text-secondary)}
-.gl-milestone-status.in-progress{background:rgba(108,92,231,.13);color:var(--accent)}
-.gl-milestone-status.completed{background:rgba(0,184,148,.13);color:#00a982}
-.gl-milestone-date{font-size:11px;color:var(--text-muted)}
-.gl-milestone-date.late{color:#e17055;font-weight:700}
-.gl-milestone-description{font-size:13px;color:var(--text-secondary);line-height:1.5;margin:0 0 10px}
-.gl-milestone-criteria{padding:10px 11px;background:var(--bg-secondary);border-radius:9px;margin:10px 0}
-.gl-milestone-criteria strong{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em}
-.gl-milestone-criteria p{font-size:12px;line-height:1.5;margin:4px 0 0;white-space:pre-wrap}
-.gl-milestone-relations{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0;color:var(--text-muted);font-size:11px}
-.gl-milestone-evidence-note{font-size:12px;color:var(--text-secondary);margin:8px 0;overflow-wrap:anywhere}
-.gl-milestone-evidence-link{display:inline-block;font-size:12px;color:var(--accent);margin:3px 0 8px;text-decoration:none}
-.gl-milestone-evidence-link:hover{text-decoration:underline}
-.gl-milestone-completed{font-size:11px;color:#00a982;margin:7px 0}
-.gl-milestone-progress{height:5px;background:var(--bg-secondary);border-radius:9px;overflow:hidden;margin:12px 0}
-.gl-milestone-progress span{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .2s ease}
-.gl-milestone-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.gl-milestone-evidence-form{border-top:1px solid var(--border-subtle);padding-top:12px;margin-top:14px}
-.gl-milestone-evidence-form h4{margin:0 0 10px;font-size:14px}
-@media(max-width:520px){.gl-milestone-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.gl-milestone-stat strong{font-size:20px}.gl-milestone-card{padding:13px}}

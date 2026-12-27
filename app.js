@@ -62,7 +62,6 @@ const app = {
         this.data.achievements = this.getDefaultAchievements();
       }
       if (!this.data.diaryEntries) this.data.diaryEntries = [];
-      if (!Array.isArray(this.data.milestones)) this.data.milestones = [];
       if (!this.data.reflections) this.data.reflections = [];
       if (!this.data.timelineLog) this.data.timelineLog = [];
       if (!this.data.finance) this.data.finance = { transactions: [], goals: [] };
@@ -136,7 +135,6 @@ const app = {
       subjects: [],
       studySessions: [],
       diaryEntries: [],
-      milestones: [],
       reflections: [],
       routines: [],
       routineHistory: {},
@@ -690,8 +688,6 @@ const app = {
       study: () => this.renderStudy(),
       studyplan: () => this.renderStudyPlan(),
       planning: () => this.renderPlanning(),
-      systems: () => this.renderSystems(),
-      milestones: () => this.renderMilestones(),
       school: () => this.renderSchool(),
       finance: () => this.renderFinance(),
       calendar: () => this.renderCalendar(),
