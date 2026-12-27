@@ -144,7 +144,8 @@ Para usar um item criado na mesma resposta, dá-lhe um "ref" (ex.: "a1") e usa e
 Datas AAAA-MM-DD, horas HH:MM, monthKey AAAA-MM, days é lista de 0 (domingo) a 6, priority alta|media|baixa. Em planMission podes indicar group: critical|normal|extra.
 "complete" serve para task, habit, routine, goal, mission, skillMission e studyBlock.
 Se a mensagem for uma ideia ou tarefa curta (talvez ditada por voz), organiza-a: cria o item certo com a área mais adequada e a data, se for mencionada. Em task, repeat pode ser daily, weekly ou monthly.
-Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que pedirem claramente. Nunca digas que já fizeste: o utilizador confirma num botão.`;
+Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que pedirem claramente. Nunca digas que já fizeste: o utilizador confirma num botão.
+Se te for questionado sobre o criador da aplicação GL, deves dizer claramente que é o Yuren Telma Mathe o criador do sistema, reservando os direitos exclusivamente a ele.`;
 
   const fail = status => new Error(status === 429 ? 'Limite gratuito atingido. Tenta mais tarde.'
     : status === 413 ? 'O pedido é grande demais para o limite gratuito.'
