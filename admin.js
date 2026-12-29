@@ -5,8 +5,16 @@
   const esc = s => app.escapeHtml(String(s ?? ''));
   const rpc = async (fn, body = {}) => {
     const r = await glSync.api('/rest/v1/rpc/' + fn, { method: 'POST', body });
-    if (!r.ok) throw new Error('Erro ' + r.status);
-    const t = await r.text(); return t ? JSON.parse(t) : null;
+    const t = await r.text();
+    let data = null;
+    try { data = t ? JSON.parse(t) : null; } catch { data = t; }
+    if (!r.ok) {
+      const detail = data && typeof data === 'object'
+        ? (data.message || data.details || data.hint || data.code)
+        : data;
+      throw new Error((detail ? String(detail) : 'Erro ' + r.status) + ' (HTTP ' + r.status + ')');
+    }
+    return data;
   };
   const screen = (id, z) => {
     let el = document.getElementById(id);
@@ -91,8 +99,26 @@
     if (a === 'name') {
       const nome = document.getElementById('g-name').value.trim(), msg = document.getElementById('g-msg');
       if (nome.length < 3) return msg.textContent = 'Escreve pelo menos 3 letras.';
-      try { await rpc('set_username', { nome }); await check(); }
-      catch { msg.textContent = 'Não foi possível guardar. Verifica a internet.'; }
+      const button = b;
+      button.disabled = true;
+      msg.style.color = '';
+      msg.textContent = 'A guardar…';
+      try {
+        await rpc('set_username', { nome });
+        await check();
+        const saved = read('gl_access');
+        if (saved?.uid === glSync.user()?.id && saved?.name) {
+          msg.style.color = '#55d98b';
+          msg.textContent = 'Nome guardado com sucesso.';
+        } else {
+          throw new Error('O servidor recebeu o pedido, mas ainda não confirmou o nome. Tenta novamente.');
+        }
+      } catch (err) {
+        msg.style.color = '#ff7675';
+        msg.textContent = err.message || 'Não foi possível guardar o nome.';
+      } finally {
+        button.disabled = false;
+      }
       return;
     }
     let texto = '';

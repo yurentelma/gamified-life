@@ -1,32 +1,42 @@
--- Corre depois do admin.sql
+-- Migração de nomes de utilizador (executar no Supabase > SQL Editor).
+-- Pode ser executada novamente sem apagar contas ou dados existentes.
 alter table public.profiles add column if not exists username text;
 
-create or replace function public.set_username(nome text) returns void language plpgsql security definer set search_path='' as $$
+create or replace function public.set_username(nome text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_nome text := trim(coalesce(nome, ''));
 begin
-  if length(trim(nome)) not between 3 and 30 then raise exception 'nome invalido'; end if;
-  update public.profiles set username=trim(nome) where user_id=auth.uid();
-end $$;
+  if v_uid is null then raise exception 'Sessão inválida. Entra novamente na tua conta.'; end if;
+  if char_length(v_nome) not between 3 and 30 then raise exception 'O nome deve ter entre 3 e 30 caracteres.'; end if;
 
-create or replace function public.check_in() returns json language plpgsql security definer set search_path='' as $$
-begin
-  if not exists(select 1 from auth.users where id=auth.uid()) then return json_build_object('blocked',true,'enabled',true); end if;
-  insert into public.profiles(user_id,email,last_seen) select id,email,now() from auth.users where id=auth.uid()
-    on conflict(user_id) do update set last_seen=now();
-  return (select json_build_object('enabled',c.enabled,'message',c.message,'blocked',p.blocked,'admin',public.is_admin(),'name',p.username)
-    from public.app_config c, public.profiles p where c.id=1 and p.user_id=auth.uid());
-end $$;
+  insert into public.profiles(user_id, email, username, last_seen)
+  select u.id, u.email, v_nome, now() from auth.users u where u.id = v_uid
+  on conflict (user_id) do update
+    set username = excluded.username,
+        email = coalesce(public.profiles.email, excluded.email),
+        last_seen = now();
 
-create or replace function public.admin_stats() returns json language plpgsql security definer set search_path='' as $$
+  if not found then raise exception 'Não foi possível localizar a conta autenticada.'; end if;
+end;
+$$;
+
+create or replace function public.check_in()
+returns json language plpgsql security definer set search_path = '' as $$
 begin
-  if not public.is_admin() then raise exception 'sem permissao'; end if;
-  return (select json_build_object(
-    'total',count(*), 'novos7',count(*) filter(where created_at>now()-interval '7 days'),
-    'hoje',count(*) filter(where last_seen>now()-interval '24 hours'),
-    'ativos7',count(*) filter(where last_seen>now()-interval '7 days'),
-    'enabled',(select enabled from public.app_config where id=1),
-    'users',coalesce(json_agg(json_build_object('id',user_id,'name',username,'email',email,'seen',last_seen,'blocked',blocked) order by last_seen desc nulls last),'[]'))
-    from public.profiles);
-end $$;
+  if auth.uid() is null then return json_build_object('blocked', true, 'enabled', true); end if;
+  insert into public.profiles(user_id, email, last_seen)
+  select id, email, now() from auth.users where id = auth.uid()
+  on conflict (user_id) do update set last_seen = now();
+
+  return (select json_build_object('enabled', c.enabled, 'message', c.message,
+    'blocked', p.blocked, 'admin', public.is_admin(), 'name', p.username)
+    from public.app_config c join public.profiles p on p.user_id = auth.uid() where c.id = 1);
+end;
+$$;
 
 revoke execute on function public.set_username(text) from public, anon;
 grant execute on function public.set_username(text) to authenticated;
+revoke execute on function public.check_in() from public, anon;
+grant execute on function public.check_in() to authenticated;
