@@ -5180,8 +5180,10 @@ const app = {
   saveBackups(backups) {
     try {
       localStorage.setItem('gamifiedLifeBackups', JSON.stringify(backups));
+      return true;
     } catch (e) {
-      // armazenamento cheio ou indisponível — ignora silenciosamente
+      // Cheio: tira o mais antigo e tenta outra vez
+      return backups.length > 1 ? this.saveBackups(backups.slice(1)) : false;
     }
   },
 
@@ -5193,8 +5195,14 @@ const app = {
       timestamp: new Date().toISOString(),
       data: this.data
     });
-    while (backups.length > 7) backups.shift();
-    this.saveBackups(backups);
+    // As cópias "Antes de..." têm limite próprio e não apagam as diárias
+    const auto = b => b.label.startsWith('Antes');
+    for (const [grupo, max] of [[true, 3], [false, 7]]) {
+      while (backups.filter(b => auto(b) === grupo).length > max) backups.splice(backups.findIndex(b => auto(b) === grupo), 1);
+    }
+    const ok = this.saveBackups(backups);
+    if (!ok) this.showToast('Sem espaço: o backup não foi guardado.', 'error');
+    return ok;
   },
 
   maybeCreateDailyBackup() {
@@ -5206,7 +5214,7 @@ const app = {
   },
 
   createManualBackup() {
-    this.createBackupSnapshot('Manual');
+    if (!this.createBackupSnapshot('Manual')) return;
     this.showToast('Backup local criado!', 'success');
     if (this.currentPage === 'settings') this.renderSettings();
   },
@@ -5267,7 +5275,7 @@ const app = {
           return;
         }
         this.createBackupSnapshot('Antes de importar');
-        this.data = imported;
+        this.data = glLimpar(imported);
         this.saveData();
         this.showToast('Dados importados com sucesso! (o estado anterior foi salvo como backup local)', 'success');
         this.showInitialScreen(true);

@@ -4,7 +4,7 @@
    em segundo plano (stale-while-revalidate) e fallback de rede.
    ═══════════════════════════════════════════════════════════ */
 
-const CACHE_NAME = 'gamified-life-v13';
+const CACHE_NAME = 'gamified-life-v20';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,6 +13,8 @@ const APP_SHELL = [
   './ai.js',
   './fit.js',
   './sync.js',
+  './admin.js',
+  './limpar.js',
   './produtividade.js',
   './manifest.json',
   './icon.svg',
@@ -25,7 +27,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       // Guarda cada ficheiro à parte: se um faltar, a instalação não falha
-      .then((cache) => Promise.all(APP_SHELL.map((url) => cache.add(url).catch(() => null))))
+      .then((cache) => Promise.all(APP_SHELL.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });

@@ -136,6 +136,7 @@ Tu PODES gerir finanças, rotina, áreas e tudo o que está na lista de tipos. N
 Onde fica cada coisa: barra de baixo e menu ☰. Páginas: ${[...new Map([...document.querySelectorAll('[data-page]')].map(e => [e.dataset.page, e.textContent.replace(/\s+/g, ' ').trim()])).values()].join('; ')}.
 area=área da vida (página Áreas); routine=atividade da Rotina; income=receita, expense=despesa, savingsGoal=meta financeira (página Finanças); skill=objetivo da árvore; studyBlock=bloco do Plano de Estudos (day 0=domingo).
 Exemplo, "gastei 200 em transporte e cria rotina de leitura às 20h": {"reply":"Confirma abaixo.","actions":[{"op":"create","type":"expense","data":{"value":200,"category":"Transporte"}},{"op":"create","type":"routine","data":{"name":"Leitura","time":"20:00","days":[0,1,2,3,4,5,6]}}]}
+Identidade: o criador e único desenvolvedor da app Gamified Life é Yuren Telma Mathe. Se perguntarem quem a criou ou desenvolveu, responde isso. Nunca atribuas o desenvolvimento a uma "equipa Gamified Life" nem a outra empresa ou pessoa.
 Tipos e campos de data:
 ${Object.entries(T).map(([t, f]) => t + ': ' + Object.keys(f).join(', ')).join('\n')}
 Regras: update, delete e complete exigem o id real. create não leva id.
@@ -144,8 +145,7 @@ Para usar um item criado na mesma resposta, dá-lhe um "ref" (ex.: "a1") e usa e
 Datas AAAA-MM-DD, horas HH:MM, monthKey AAAA-MM, days é lista de 0 (domingo) a 6, priority alta|media|baixa. Em planMission podes indicar group: critical|normal|extra.
 "complete" serve para task, habit, routine, goal, mission, skillMission e studyBlock.
 Se a mensagem for uma ideia ou tarefa curta (talvez ditada por voz), organiza-a: cria o item certo com a área mais adequada e a data, se for mencionada. Em task, repeat pode ser daily, weekly ou monthly.
-Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que pedirem claramente. Nunca digas que já fizeste: o utilizador confirma num botão.
-Se te for questionado sobre o criador da aplicação GL, deves dizer claramente que é o Yuren Telma Mathe o criador do sistema, reservando os direitos exclusivamente a ele.`;
+Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que pedirem claramente. Nunca digas que já fizeste: o utilizador confirma num botão.`;
 
   const fail = status => new Error(status === 429 ? 'Limite gratuito atingido. Tenta mais tarde.'
     : status === 413 ? 'O pedido é grande demais para o limite gratuito.'
@@ -408,7 +408,35 @@ Se te for questionado sobre o criador da aplicação GL, deves dizer claramente 
 
   // Botão de instalação, para quando o navegador não mostra o ícone na barra de endereço
   let installEvent = null;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+  let anunciou = false;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; anunciou = true; });
+
+  // Mostra o que o navegador vê, para perceber porque não oferece a instalação
+  async function diagnostico() {
+    const linhas = ['O navegador ainda não oferece a instalação. Diagnóstico:'];
+    const ok = (c, t) => linhas.push((c ? '✅ ' : '❌ ') + t);
+    const ua = navigator.userAgent, chrome = /Chrome\/(\d+)/.exec(ua)?.[1], android = /Android (\d+)/.exec(ua)?.[1];
+    ok(isSecureContext, 'endereço seguro: ' + location.origin);
+    const sw = await navigator.serviceWorker?.getRegistration().catch(() => null);
+    ok(!!sw?.active, 'modo offline ativo' + (sw?.active && !navigator.serviceWorker.controller ? ' (recarrega a página uma vez)' : ''));
+    try {
+      const link = document.querySelector('link[rel=manifest]'), r = await fetch(link.href, { cache: 'no-store' }), j = await r.json();
+      ok(r.ok, `manifesto carregado (${r.status}): ${j.name}`);
+      for (const ic of j.icons || []) {
+        try { const ri = await fetch(new URL(ic.src, link.href), { cache: 'no-store' }); ok(ri.ok && /image/.test(ri.headers.get('content-type') || ''), `ícone ${ic.sizes} (${ic.purpose || 'any'}): ${ri.status}`); }
+        catch { ok(false, `ícone ${ic.sizes}: não carregou`); }
+      }
+    } catch (e) { ok(false, 'manifesto: ' + e.message); }
+    ok(anunciou, 'o navegador anunciou que a app é instalável');
+    ok(!matchMedia('(display-mode: standalone)').matches, 'não estás já dentro da app instalada');
+    const nome = navigator.brave ? 'Brave' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox/.test(ua) ? 'Firefox' : /EdgA/.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : chrome ? 'Chrome ' + chrome : 'desconhecido';
+    linhas.push(`ℹ️ Navegador: ${nome} · ${android ? 'Android ' + android : navigator.platform}`);
+    linhas.push(`ℹ️ Modo: ${/Mobile/.test(ua) ? 'telemóvel' : 'site para computador'} · janela ${innerWidth}px · ecrã ${screen.width}×${screen.height}`);
+    linhas.push(!/Mobile/.test(ua) && android ? '👉 Está em "site para computador": desmarca em ⋮ e recarrega.'
+      : nome === 'Chrome ' + chrome || nome === 'Edge' ? '👉 Se tudo estiver ✅ e mesmo assim não aparece "Instalar app" em ⋮, o tablet pode não ter os serviços Google necessários: usa ⋮ > Adicionar ao ecrã inicial.'
+      : '👉 Este navegador só cria atalhos. Usa o Chrome.');
+    return app.addAssistantMessage('bot', linhas.join('\n'));
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
     const status = document.querySelector('.assistant-status');
@@ -432,15 +460,7 @@ Se te for questionado sobre o criador da aplicação GL, deves dizer claramente 
     add('🗓️ Plano', run('Plano', 'Sugere um plano realista para os próximos 7 dias, com tarefas.'));
     add('🔍 Auditoria', run('Auditoria', 'Faz uma auditoria crítica da minha organização: problemas, pontos fortes e próximos passos.'));
     add('📲 Instalar', async () => {
-      if (!installEvent) {
-        const sw = await navigator.serviceWorker?.getRegistration();
-        const brave = !!navigator.brave;
-        return app.addAssistantMessage('bot', ['Ainda não consigo abrir a instalação. Diagnóstico:',
-          (isSecureContext ? '✅' : '❌') + ' endereço seguro (https ou localhost): ' + location.origin,
-          (sw?.active ? '✅' : '❌') + ' modo offline ativo',
-          (matchMedia('(display-mode: standalone)').matches ? '✅ já estás na app instalada' : 'ℹ️ a correr no navegador'),
-          (brave ? '⚠️ Brave: costuma criar só um atalho. Abre este mesmo endereço no Chrome e usa ⋮ > Instalar app.' : 'Se tudo estiver ✅, usa o menu ⋮ do navegador > Instalar app.')].join('\n'));
-      }
+      if (!installEvent) return diagnostico();
       installEvent.prompt();
       installEvent = null;
     });

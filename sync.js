@@ -67,9 +67,24 @@
       throw new Error(m || 'Não foi possível entrar (' + res.status + ').');
     }
     if (!j.access_token) throw new Error('Conta criada. Confirma o email que recebeste e depois toca em "Entrar".');
+    // Cada conta tem os seus dados neste aparelho
+    const owner = localStorage.getItem('gl_owner') || state.uid;
+    const swap = owner && owner !== j.user.id;
+    if (swap) {
+      const keys = [DATA_KEY, 'gamifiedLifeBackups', 'gl_ai_key'];
+      try { keys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) localStorage.setItem(k + ':' + owner, v); }); }
+      catch { throw new Error('Armazenamento cheio: não consegui separar os dados das contas.'); }
+      keys.forEach(k => {
+        const v = localStorage.getItem(k + ':' + j.user.id);
+        localStorage.removeItem(k);
+        if (v !== null) { localStorage.setItem(k, v); localStorage.removeItem(k + ':' + j.user.id); }
+      });
+    }
+    localStorage.setItem('gl_owner', j.user.id);
     setSession(j);
     if (state.uid !== auth.user.id) state = { uid: auth.user.id };
     write('gl_sync', state);
+    if (swap) { location.reload(); await new Promise(() => {}); }
   }
 
   /* ---------- SINCRONIZAÇÃO ---------- */
@@ -77,7 +92,7 @@
 
   function applyRemote(remote) {
     app.createBackupSnapshot('Antes de sincronizar');
-    localStorage.setItem(DATA_KEY, JSON.stringify(remote.data));
+    localStorage.setItem(DATA_KEY, JSON.stringify(glLimpar(remote.data)));
     state = { uid: auth.user.id, rev: remote.rev, hash: null, rebase: true, at: Date.now() };
     write('gl_sync', state);
     location.reload();
@@ -262,5 +277,7 @@
   addEventListener('offline', () => setStatus(auth ? 'offline' : 'off'));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(false); });
   setInterval(() => { if (!document.hidden) sync(false); }, 60000);
-  window.glSync = { sync: () => sync(true) };
+  if (auth && !localStorage.getItem('gl_owner')) localStorage.setItem('gl_owner', auth.user.id);
+  window.glSync = { sync: () => sync(true), api, signIn, user: () => auth?.user,
+    logout: () => { auth = null; write('gl_auth', null); setStatus('off'); } };
 })();

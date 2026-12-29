@@ -153,6 +153,109 @@
     } else if (a === 'review') window.glAI?.review();
   });
 
+
+  /* ---------- DURAÇÃO DO CRONÓMETRO DE ESTUDO ---------- */
+  const renderStudy = app.renderStudy.bind(app);
+  app.renderStudy = function () {
+    renderStudy();
+    const p = this.data.pomodoro, wrap = document.getElementById('pomodoro-circle-wrap');
+    if (!wrap) return;
+    const lock = p.running ? 'disabled' : '';
+    const chip = m => `<button type="button" class="btn ${p.workTime === m ? 'btn-primary' : 'btn-outline'}" style="padding:6px 12px" data-dur="${m}" ${lock}>${m}</button>`;
+    wrap.insertAdjacentHTML('afterend', `
+      <div id="pomo-settings" style="margin:12px 0">
+        <label class="field-label">Duração do foco (minutos)</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          ${[25, 45, 60, 90].map(chip).join('')}
+          <input type="number" id="pomo-work" class="input-field" style="width:84px" min="1" max="240" value="${p.workTime}" ${lock} aria-label="Minutos de foco">
+        </div>
+        <label class="field-label" for="pomo-break" style="margin-top:10px">Pausa (minutos)</label>
+        <input type="number" id="pomo-break" class="input-field" style="width:84px" min="1" max="60" value="${p.breakTime}" ${lock}>
+        ${p.running ? '<small style="color:var(--text-muted)">Pausa o cronómetro para mudar a duração.</small>' : ''}
+      </div>`);
+  };
+
+  function setDurations(work, brk) {
+    const p = app.data.pomodoro;
+    if (p.running) return;
+    const clamp = (v, lo, hi, d) => Number.isFinite(+v) && +v >= lo ? Math.min(hi, Math.round(+v)) : d;
+    p.workTime = clamp(work, 1, 240, p.workTime);
+    p.breakTime = clamp(brk, 1, 60, p.breakTime);
+    // recomeça o ciclo atual com a nova duração
+    p.currentTime = (p.mode === 'focus' ? p.workTime : p.breakTime) * 60;
+    app.pomodoroFocusStartedAt = null;
+    app.saveData();
+    app.renderStudy();
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-dur]');
+    if (b) setDurations(b.dataset.dur, app.data.pomodoro.breakTime);
+  });
+  // Bloqueia/desbloqueia a duração ao iniciar ou pausar
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#btn-pomodoro-start, #btn-pomodoro-pause, #btn-pomodoro-reset')) return;
+    setTimeout(() => document.querySelectorAll('#pomo-work, #pomo-break, [data-dur]')
+      .forEach(el => { el.disabled = !!app.data.pomodoro.running; }), 50);
+  });
+  document.addEventListener('change', e => {
+    if (e.target.id === 'pomo-work' || e.target.id === 'pomo-break')
+      setDurations(document.getElementById('pomo-work').value, document.getElementById('pomo-break').value);
+  });
+
+
+  /* ---------- MISSÃO DO DIA = UMA TAREFA TUA ----------
+     Enquanto houver tarefas pendentes, a missão do dia é uma delas (a mais importante).
+     Sem tarefas, volta ao sorteio de antes. */
+  const todayStr = () => new Date().toDateString();
+
+  function pickTask(excludeId) {
+    const today = iso(), f = app.data.focus && app.data.focus.date === today ? app.data.focus.ids : [];
+    const list = app.data.tasks.map((t, i) => ({ t, i })).filter(({ t }) => t.status !== 'completed' && t.id !== excludeId);
+    const key = ({ t, i }) => [f.includes(t.id) ? 0 : 1, t.dueDate && t.dueDate < today ? 0 : t.dueDate === today ? 1 : 2, rank(t), t.dueDate || '9999', i];
+    list.sort((a, b) => { const x = key(a), y = key(b); for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] < y[n] ? -1 : 1; return 0; });
+    return list[0]?.t || null;
+  }
+
+  function taskMission(t) {
+    const today = iso(), inFocus = app.data.focus && app.data.focus.date === today && app.data.focus.ids.includes(t.id);
+    const why = inFocus ? 'Está no seu Foco de hoje.'
+      : t.dueDate && t.dueDate < today ? 'Está em atraso: resolva-a primeiro.'
+      : t.dueDate === today ? 'O prazo é hoje.'
+      : t.priority === 'alta' ? 'Tem prioridade alta.' : 'É a tarefa mais importante da sua lista agora.';
+    const xp = { alta: 35, media: 25, baixa: 20 }[t.priority] || 25;
+    return { type: 'task', taskId: t.id, icon: t.priority === 'alta' ? '🔥' : '🎯', title: `Conclua: ${t.title}`.slice(0, 120),
+      desc: why, target: 1, xpReward: xp, coinReward: Math.round(xp / 5) };
+  }
+
+  const genMission = app.generateDailyMission.bind(app);
+  app.generateDailyMission = function (excludeType) {
+    const dm = this.data.dailyMission, day = todayStr();
+    const replace = dm && dm.date === day && !dm.completed && dm.type !== 'task' && !dm.progress && !excludeType;
+    if (!excludeType && dm && dm.date === day && !replace) return;
+    const t = pickTask(excludeType === 'task' ? dm.taskId : null);
+    if (!t) return genMission(excludeType);
+    this.data.dailyMission = { id: this.generateId(), date: day, ...taskMission(t), progress: 0, completed: false,
+      rerolled: excludeType ? true : !!(replace && dm.rerolled) };
+    this.saveData();
+  };
+
+  const checkMission = app.checkDailyMissionProgress.bind(app);
+  app.checkDailyMissionProgress = function () {
+    const dm = this.data.dailyMission;
+    if (dm && !dm.completed && dm.date === todayStr() && dm.type === 'task') {
+      const t = this.data.tasks.find(x => x.id === dm.taskId);
+      if (!t) { // a tarefa foi apagada: escolhe outra
+        this.data.dailyMission = null;
+        this.generateDailyMission();
+        if (this.currentPage === 'dashboard') this.renderDashboard();
+        return;
+      }
+      dm.progress = t.status === 'completed' ? 1 : 0;
+    }
+    checkMission();
+  };
+
   /* ---------- CAPTURA POR VOZ ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
