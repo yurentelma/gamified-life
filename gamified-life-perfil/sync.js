@@ -71,7 +71,7 @@
     const owner = localStorage.getItem('gl_owner') || state.uid;
     const swap = owner && owner !== j.user.id;
     if (swap) {
-      const keys = [DATA_KEY, 'gamifiedLifeBackups', 'gl_ai_key'];
+      const keys = [DATA_KEY, 'gamifiedLifeBackups', 'gl_ai_key', 'gl_chat'];
       try { keys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) localStorage.setItem(k + ':' + owner, v); }); }
       catch { throw new Error('Armazenamento cheio: não consegui separar os dados das contas.'); }
       keys.forEach(k => {

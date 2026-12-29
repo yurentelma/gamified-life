@@ -10,7 +10,7 @@
   const btn = (a, label, id = '', main) => `<button class="btn ${main ? 'btn-primary' : ''}" data-s="${a}" data-id="${id}">${label}</button>`;
   const card = h => `<div style="padding:14px;margin:10px 0;border-radius:18px;background:#1a1a2e;overflow-wrap:anywhere">${h}</div>`;
   const face = u => `<span style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#6c5ce7;font-size:20px">${esc(u.avatar || '🙂')}</span>`;
-  const person = u => card(`<div style="display:flex;gap:10px;align-items:center">${face(u)}<div><b>${esc(u.name)}</b><br><small>Nível ${esc(u.level || 1)}</small></div></div><div style="margin-top:8px">${
+  const person = u => card(`<div data-perfil="${u.id}" style="display:flex;gap:10px;align-items:center;cursor:pointer">${face(u)}<div><b>${esc(u.name)}</b><br><small>Nível ${esc(u.level || 1)}</small></div></div><div style="margin-top:8px">${
     u.status === 'none' ? btn('add', '➕ Adicionar', u.id, true) : u.status === 'sent' ? '<small>Pedido enviado </small>' + btn('remove', 'Cancelar', u.id)
     : u.status === 'received' ? btn('accept', 'Aceitar', u.id, true) + ' ' + btn('remove', 'Recusar', u.id) : '<small>✅ Amigos </small>' + btn('remove', 'Remover', u.id)}</div>`);
 
@@ -20,7 +20,7 @@
       const asks = people.filter(u => u.status === 'received'), tips = people.filter(u => u.status === 'none').slice(0, 3);
       return card(`<textarea id="s-text" class="input-field" maxlength="140" placeholder="O que conquistaste hoje?"></textarea>${btn('publish', 'Publicar', '', true)}`) +
         (asks.length ? '<h3>Pedidos de amizade</h3>' + asks.map(person).join('') : '') +
-        (posts.map(p => card(`<div style="display:flex;gap:10px;align-items:center">${face(p)}<div><b>${esc(p.name)}</b><br><small>${new Date(p.created_at).toLocaleDateString()}</small></div></div><p>${esc(p.title)}</p>${btn('like', '👏 ' + p.likes, p.id)} ${p.pode_apagar ? btn('delpost', 'Apagar', p.id) : ''}`)).join('') || card('O teu feed está vazio. Publica algo ou adiciona amigos.')) +
+        (posts.map(p => card(`<div data-perfil="${p.uid}" style="display:flex;gap:10px;align-items:center;cursor:pointer">${face(p)}<div><b>${esc(p.name)}</b><br><small>${new Date(p.created_at).toLocaleDateString()}</small></div></div><p style="white-space:pre-wrap">${esc(p.title)}</p>${btn('like', '👏 ' + p.likes, p.id)} ${p.pode_apagar ? btn('delpost', 'Apagar', p.id) : ''}`)).join('') || card('O teu feed está vazio. Publica algo ou adiciona amigos.')) +
         (tips.length ? '<h3>Pessoas para conhecer</h3>' + tips.map(person).join('') : '');
     }
     if (tab === 'people') {
@@ -47,7 +47,7 @@
     let body;
     try { body = await views(); } catch (e) { body = card(esc(e.message)); }
     if (!el.isConnected) return;
-    el.innerHTML = `<div style="max-width:480px;margin:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-family:Cinzel,serif">Social</h2><div>${btn('more', '☰ Mais')} ${btn('close', '✕')}</div></div>${body}</div>
+    el.innerHTML = `<div style="max-width:480px;margin:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-family:Cinzel,serif">Social</h2><div><button class="btn" data-perfil="">👤</button> ${btn('more', '☰ Mais')} ${btn('close', '✕')}</div></div>${body}</div>
       <nav style="position:fixed;left:0;right:0;bottom:0;display:flex;background:#1a1a2e;padding:8px 4px calc(8px + env(safe-area-inset-bottom))">${[['home', '🏠', 'Início'], ['people', '👥', 'Pessoas'], ['clubs', '🛡️', 'Guildas'], ['ch', '🔥', 'Desafios']].map(([k, i, n]) => `<button data-s="tab" data-id="${k}" style="flex:1;background:none;border:0;color:${tab === k ? '#00cec9' : '#aaa'};font-size:12px"><div style="font-size:20px">${i}</div>${n}</button>`).join('')}</nav>`;
   }
   window.glRede = draw;

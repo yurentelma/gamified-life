@@ -315,7 +315,8 @@ const app = {
 
     document.getElementById('btn-assistant-send').addEventListener('click', () => this.sendAssistantMessage());
     document.getElementById('assistant-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      // No telemóvel o Enter muda de linha; envia-se pelo botão
+      if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer: fine)').matches) {
         e.preventDefault();
         this.sendAssistantMessage();
       }
@@ -5460,6 +5461,7 @@ const app = {
 
     this.addAssistantMessage('user', text);
     input.value = '';
+    input.style.height = 'auto';
     this.respondAssistant(text);
   },
 

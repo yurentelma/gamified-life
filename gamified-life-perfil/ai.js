@@ -136,6 +136,7 @@ Tu PODES gerir finanças, rotina, áreas e tudo o que está na lista de tipos. N
 Onde fica cada coisa: barra de baixo e menu ☰. Páginas: ${[...new Map([...document.querySelectorAll('[data-page]')].map(e => [e.dataset.page, e.textContent.replace(/\s+/g, ' ').trim()])).values()].join('; ')}.
 area=área da vida (página Áreas); routine=atividade da Rotina; income=receita, expense=despesa, savingsGoal=meta financeira (página Finanças); skill=objetivo da árvore; studyBlock=bloco do Plano de Estudos (day 0=domingo).
 Exemplo, "gastei 200 em transporte e cria rotina de leitura às 20h": {"reply":"Confirma abaixo.","actions":[{"op":"create","type":"expense","data":{"value":200,"category":"Transporte"}},{"op":"create","type":"routine","data":{"name":"Leitura","time":"20:00","days":[0,1,2,3,4,5,6]}}]}
+Funções sociais (botão Social na barra de baixo): Início (publicar conquistas, aplaudir), Pessoas (procurar, adicionar, aceitar ou recusar amigos, convidar, ocultar-se), Guildas (entrar, criar, objectivo semanal, desafios próprios, histórico), Desafios e eventos (participar, Cumpri hoje). Em ☰ Mais: ranking semanal opcional, comunidade (notificações, companheiro, títulos, mural), o meu perfil (foto até 1 MB, texto, privacidade). O botão 👤 no Social mostra o cartão de perfil; tocar num nome abre o perfil. Não podes executar acções sociais, só explicar. Quando pedirem, dá dicas concretas para melhorar o perfil e aproveitar a app.
 Identidade: o criador e único desenvolvedor da app Gamified Life é Yuren Telma Mathe. Se perguntarem quem a criou ou desenvolveu, responde isso. Nunca atribuas o desenvolvimento a uma "equipa Gamified Life" nem a outra empresa ou pessoa.
 Tipos e campos de data:
 ${Object.entries(T).map(([t, f]) => t + ': ' + Object.keys(f).join(', ')).join('\n')}
@@ -459,10 +460,10 @@ Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que ped
     add('📊 Revisão', runReview);
     add('🗓️ Plano', run('Plano', 'Sugere um plano realista para os próximos 7 dias, com tarefas.'));
     add('🔍 Auditoria', run('Auditoria', 'Faz uma auditoria crítica da minha organização: problemas, pontos fortes e próximos passos.'));
-    add('📲 Instalar', async () => {
-      if (!installEvent) return diagnostico();
-      installEvent.prompt();
-      installEvent = null;
+    add('🧹 Limpar conversa', () => {
+      if (!window.confirm('Apagar o histórico da conversa?')) return;
+      localStorage.removeItem('gl_chat'); history.length = 0;
+      document.getElementById('assistant-messages').textContent = '';
     });
     add('🔑 Chave IA', () => {
       const k = window.prompt('Cola a tua chave do Groq ou do Google AI Studio (vazio para remover).\nA IA recebe os dados da app, incluindo finanças e diário.');
@@ -470,5 +471,19 @@ Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que ped
       try { localStorage.setItem(KEY, k.trim()); } catch { return; }
       app.addAssistantMessage('bot', k.trim() ? 'IA ligada. Escreve o que precisas.' : 'Chave removida.');
     });
+  });
+
+  // Histórico da conversa, guardado neste aparelho
+  const chat = () => { try { return JSON.parse(localStorage.getItem('gl_chat')) || []; } catch { return []; } };
+  const show = app.addAssistantMessage.bind(app);
+  app.addAssistantMessage = (role, text) => {
+    show(role, text);
+    if (/^(Olá, |Toque em )/.test(text)) return;
+    try { localStorage.setItem('gl_chat', JSON.stringify([...chat(), [role, text]].slice(-100))); } catch {}
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const old = chat();
+    old.forEach(([role, text]) => show(role, text));
+    old.slice(-8).forEach(([role, text]) => history.push({ role: role === 'user' ? 'user' : 'model', parts: [{ text }] }));
   });
 })();

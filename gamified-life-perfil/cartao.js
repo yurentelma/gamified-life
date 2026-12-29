@@ -1,0 +1,35 @@
+/* Cartão de perfil */
+(() => {
+  const esc = s => app.escapeHtml(String(s ?? '')).replace(/"/g, '&quot;');
+  const box = h => `<div style="background:#1a1a2e;border-radius:18px;padding:14px;margin:10px 0;overflow-wrap:anywhere">${h}</div>`;
+  async function open(id) {
+    let el = document.getElementById('cartao');
+    if (!el) { el = document.createElement('div'); el.id = 'cartao'; document.body.appendChild(el); }
+    el.style.cssText = 'position:fixed;inset:0;z-index:5480;overflow:auto;background:#0f0f1a;color:#fff;padding-bottom:40px';
+    el.innerHTML = '<p style="padding:30px">A carregar…</p>';
+    let p = null;
+    try {
+      const r = await glSync.api('/rest/v1/rpc/profile_card', { method: 'POST', body: { alvo: id || glSync.user().id } });
+      if (r.ok) p = await r.json();
+    } catch {}
+    const close = '<button class="icon-btn" aria-label="Fechar" onclick="document.getElementById(\'cartao\').remove()" style="position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));color:#fff">✕</button>';
+    if (!p) { el.innerHTML = close + '<p style="padding:60px 20px">Este perfil é privado ou não está disponível.</p>'; return; }
+    const stat = (i, n, t) => n == null ? '' : `<div style="background:#1a1a2e;border-radius:18px;padding:14px;text-align:center"><div style="font-size:24px;font-weight:800">${i} ${n}</div><small>${t}</small></div>`;
+    const max = Math.max(1, ...(p.weeks || []));
+    const badges = [[p.best >= 7, '🔥 Semana de fogo'], [p.best >= 30, '🏆 Mês imparável'], [p.level >= 5, '⭐ Nível 5+'], [p.friends >= 3, '🤝 Sociável'], [p.guilds.length >= 2, '🛡️ Explorador']].filter(b => b[0]);
+    el.innerHTML = close + `<div style="background:linear-gradient(135deg,#6c5ce7,#00cec9);height:140px"></div>
+      <div style="max-width:480px;margin:-56px auto 0;padding:0 16px;text-align:center">
+      ${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:112px;height:112px;border-radius:50%;object-fit:cover;border:5px solid #0f0f1a">` : `<div style="width:112px;height:112px;margin:auto;border-radius:50%;background:#1a1a2e;border:5px solid #0f0f1a;display:grid;place-items:center;font-size:52px">${esc(p.avatar || '🙂')}</div>`}
+      <h2 style="font-family:Cinzel,serif;margin:8px 0 0">${esc(p.name)}</h2><p style="color:#00cec9">Nível ${esc(p.level || 1)}</p><p style="white-space:pre-wrap">${esc(p.bio)}</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${stat('🔥', p.streak, 'Dias seguidos')}${stat('✦', p.xp, 'XP total')}${stat('📅', p.days, 'Dias de acesso')}${stat('🏅', p.best, 'Melhor sequência')}${stat('🤝', p.friends, 'Amigos')}</div>
+      ${p.weeks ? box(`<b>XP nas últimas 6 semanas</b><div style="display:flex;gap:8px;height:100px;align-items:flex-end;margin-top:10px">${p.weeks.map(x => `<div style="flex:1"><small>${x}</small><div style="height:${Math.round(x / max * 70) + 3}px;background:#8b7cf6;border-radius:6px"></div></div>`).join('')}</div>`) : ''}
+      ${badges.length ? box(badges.map(b => `<span style="display:inline-block;margin:4px;padding:6px 10px;border-radius:99px;background:#2b2850">${b[1]}</span>`).join('')) : ''}
+      ${p.guilds.length ? box('<b>Guildas</b><br>' + p.guilds.map(esc).join(' · ')) : ''}
+      ${p.posts.length ? box('<b>Conquistas recentes</b>' + p.posts.map(t => `<p style="white-space:pre-wrap">${esc(t)}</p>`).join('')) : ''}</div>`;
+  }
+  document.addEventListener('click', e => { const t = e.target.closest('[data-perfil]'); if (t) open(t.dataset.perfil); });
+  document.addEventListener('DOMContentLoaded', () => {
+    const h = document.querySelector('.header-player');
+    if (h) h.addEventListener('dblclick', () => open());
+  });
+})();

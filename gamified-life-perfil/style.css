@@ -2017,7 +2017,7 @@ body.light-mode .login-stars { opacity: 0.25; }
   gap: 10px;
 }
 
-.assistant-bubble { max-width: 82%; padding: 10px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
+.assistant-bubble { max-width: 82%; padding: 10px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .assistant-bubble.bot { align-self: flex-start; background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); border-bottom-left-radius: 4px; }
 .assistant-bubble.user { align-self: flex-end; background: linear-gradient(135deg, var(--primary-light), var(--primary-dark)); color: #fff; border-bottom-right-radius: 4px; }
 
