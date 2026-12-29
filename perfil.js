@@ -52,6 +52,8 @@
     if (el.isConnected) el.innerHTML = `<div style="max-width:480px;margin:auto"><div style="display:flex;justify-content:flex-end"><button class="icon-btn" data-p="close" aria-label="Fechar" style="color:#fff">✕</button></div>${h}</div>`;
   }
 
+  window.glAbrirGuilda = id => { view = 'guild'; arg = id; draw(); };
+
   // Reduz a foto para 256 px antes de enviar
   async function shrink(file) {
     if (file.size > 1048576) throw new Error('A imagem passa de 1 MB.');

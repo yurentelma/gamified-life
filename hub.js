@@ -47,7 +47,7 @@
   });
   document.addEventListener('DOMContentLoaded', () => {
     items.forEach(n => { const b = found(n); if (b) b.hidden = true, b.style.display = 'none'; });
-    const b = document.createElement('button'); b.className = 'sidebar-link'; b.textContent = '🌐 Social'; b.onclick = home;
+    const b = document.createElement('button'); b.className = 'sidebar-link'; b.textContent = '🌐 Social'; b.onclick = () => glRede(); window.glMais = home;
     document.querySelector('.sidebar-nav').prepend(b);
   });
 })();
