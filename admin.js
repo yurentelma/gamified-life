@@ -32,7 +32,7 @@
     if (!kind) { shown = ''; close('gate'); return; }
     if (shown === kind + message) return; // não apaga o que se está a escrever
     shown = kind + message; close('admin');
-    const text = { login: 'Entra ou cria uma conta. O administrador vê o teu email e o último acesso.',
+    const text = { login: 'Entra ou cria uma conta. O administrador vê o teu nome, email, nível e último acesso.',
       off: message || 'A aplicação está temporariamente desativada.', blocked: 'Esta conta não tem acesso.',
       name: 'Escolhe o teu nome de utilizador (3 a 30 letras).', stale: 'Liga-te à internet para confirmar o acesso.' }[kind];
     screen('gate', 6000).innerHTML = `<div style="max-width:360px;margin:10vh auto"><h2>Gamified Life</h2><p>${esc(text)}</p>` +
@@ -48,9 +48,9 @@
     if (!user) { adminBtn?.remove(); adminBtn = null; return gate('login'); }
     if (!s || s.uid !== user.id) return gate('stale');
     if (s.admin && !adminBtn) {
-      adminBtn = document.createElement('button'); adminBtn.className = 'icon-btn'; adminBtn.textContent = '🛡️';
+      adminBtn = document.createElement('button'); adminBtn.className = 'sidebar-link'; adminBtn.textContent = '🛡️ Administração';
       adminBtn.setAttribute('aria-label', 'Administração'); adminBtn.onclick = panel;
-      const bell = document.getElementById('btn-notifications'); bell.parentNode.insertBefore(adminBtn, bell);
+      document.querySelector('.sidebar-nav').prepend(adminBtn);
     }
     if (!s.admin) { adminBtn?.remove(); adminBtn = null; }
     if (s.blocked && !s.admin) return gate('blocked');
@@ -67,6 +67,33 @@
       catch (e) { console.warn('Verificação de acesso:', e.message); }
     }
     apply();
+    if (user && navigator.onLine && !document.getElementById('gate')) welcome(user.id).catch(e => console.warn(e.message));
+  }
+
+  function popup(icon, text, by, key) {
+    const el = screen('welcome', 5800);
+    el.style.background = 'rgba(10,10,18,.85)';
+    el.innerHTML = `<div class="card" style="max-width:360px;margin:18vh auto;padding:28px;text-align:center;background:#1c1c2a">
+      <div style="font-size:40px">${icon}</div><p style="font-size:17px;line-height:1.6;white-space:pre-wrap">${esc(text)}</p>
+      <p style="font-style:italic;opacity:.8">${by ? '— ' + esc(by) : ''}</p><button class="btn btn-primary btn-block">Entendi</button></div>`;
+    el.querySelector('button').onclick = () => { localStorage.setItem(key, text); el.remove(); check(); };
+  }
+
+  async function welcome(uid) {
+    if (!document.getElementById('fb-btn')) {
+      const f = document.createElement('button'); f.id = 'fb-btn'; f.className = 'sidebar-link'; f.textContent = '💬 Enviar sugestão';
+      f.onclick = async () => {
+        const t = prompt('A tua sugestão ou problema (o administrador vê o teu nome):');
+        if (!t?.trim()) return;
+        try { await rpc('send_feedback', { texto: t }); app.showToast('Enviado. Obrigado!', 'success'); }
+        catch (err) { app.showToast(err.message, 'error'); }
+      };
+      document.querySelector('.sidebar-nav').append(f);
+    }
+    const w = await rpc('hello', { nivel: app.data?.player?.level || 1 });
+    if (!w || document.getElementById('welcome')) return;
+    for (const [icon, text, k] of [['👋', w.text, 'gl_welcome:'], ['📣', w.notice, 'gl_notice:']])
+      if (text && localStorage.getItem(k + uid) !== text) return popup(icon, text, w.by, k + uid);
   }
 
   async function panel() {
@@ -74,13 +101,24 @@
     el.innerHTML = '<p>A carregar…</p><button class="btn" data-g="close">Fechar</button>';
     try {
       const d = await rpc('admin_stats');
-      el.innerHTML = `<h2>Administração</h2>
-        <p>Contas: <b>${d.total}</b><br>Novas em 7 dias: <b>${d.novos7}</b><br>Ativas em 24 h: <b>${d.hoje}</b><br>Ativas em 7 dias: <b>${d.ativos7}</b></p>
-        <button class="btn btn-primary btn-block" data-g="${d.enabled ? 'off' : 'on'}">${d.enabled ? 'Desativar a app' : 'Ativar a app'}</button>
-        ${d.users.map(u => `<div class="card" style="padding:12px;margin:10px 0;overflow-wrap:anywhere"><b>${esc(u.name || 'Sem nome')}</b><br>${esc(u.email)}<br>
-          <small>Último acesso: ${u.seen ? new Date(u.seen).toLocaleString() : 'nunca'}</small><br>
-          ${u.id === glSync.user().id ? '<small>A tua conta</small>' : `<button class="btn" data-g="${u.blocked ? 'unblock' : 'block'}" data-id="${u.id}">${u.blocked ? 'Desbloquear' : 'Bloquear'}</button> <button class="btn" data-g="delete" data-id="${u.id}">Excluir</button>`}</div>`).join('')}
-        <button class="btn btn-block" data-g="close">Fechar</button>`;
+      const levels = await rpc('admin_levels');
+      const ideas = await rpc('admin_feedback');
+      const stat = (n, t) => `<div class="card" style="padding:14px;text-align:center"><div style="font-size:26px;font-weight:800">${n}</div><small>${t}</small></div>`;
+      el.innerHTML = `<div style="max-width:480px;margin:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">🛡️ Administração</h2><button class="icon-btn" data-g="close" aria-label="Fechar" style="color:#fff">✕</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">${stat(d.total, 'Contas')}${stat(d.novos7, 'Novas em 7 dias')}${stat(d.hoje, 'Ativas em 24 h')}${stat(d.ativos7, 'Ativas em 7 dias')}</div>
+        <button class="btn btn-block" data-g="welcome">✉️ Mudar boas-vindas</button>
+        <button class="btn btn-primary btn-block" data-g="${d.enabled ? 'off' : 'on'}" style="margin-top:8px">${d.enabled ? 'Desativar a app' : 'Ativar a app'}</button>
+        <button class="btn btn-block" data-g="notice" style="margin-top:8px">📣 Enviar aviso a todos</button>
+        <h3 style="margin-top:20px">Sugestões (${ideas.length})</h3>
+        ${ideas.map(i => `<div class="card" style="padding:12px;margin:8px 0;overflow-wrap:anywhere"><b>${esc(i.name || 'Sem nome')}</b><p>${esc(i.body)}</p><button class="btn" data-g="idea" data-id="${i.id}">Apagar</button></div>`).join('') || '<small>Ainda não há mensagens.</small>'}
+        <h3 style="margin-top:20px">Utilizadores</h3>
+        <input class="input-field" placeholder="Procurar por nome ou email" oninput="for (const c of this.parentNode.querySelectorAll('[data-user]')) c.hidden = !c.textContent.toLowerCase().includes(this.value.toLowerCase())">
+        ${d.users.map(u => `<div data-user class="card" style="padding:14px;margin:10px 0;overflow-wrap:anywhere">
+          <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(u.name || 'Sem nome')}</b><b>${levels[u.id] ? 'Nível ' + levels[u.id] : '—'}</b></div>
+          <small>${esc(u.email)}<br>Último acesso: ${u.seen ? new Date(u.seen).toLocaleString() : 'nunca'}</small>
+          <div style="margin-top:8px">${u.id === glSync.user().id ? '<small>A tua conta</small>' : `<button class="btn" data-g="${u.blocked ? 'unblock' : 'block'}" data-id="${u.id}">${u.blocked ? 'Desbloquear' : 'Bloquear'}</button> <button class="btn" data-g="delete" data-id="${u.id}">Excluir</button>`}</div></div>`).join('')}
+      </div>`;
     } catch (e) { el.innerHTML = `<p>${esc(e.message)}. Verifica a internet e o admin.sql.</p><button class="btn" data-g="close">Fechar</button>`; }
   }
 
@@ -119,6 +157,22 @@
       } finally {
         button.disabled = false;
       }
+      return;
+    }
+    if (a === 'welcome') {
+      const t = prompt('Mensagem de boas-vindas (assinada com o teu nome):');
+      if (!t?.trim()) return;
+      try { await rpc('set_welcome', { texto: t }); app.showToast('Mensagem guardada.', 'success'); }
+      catch (err) { app.showToast(err.message, 'error'); }
+      return;
+    }
+    if (a === 'notice' || a === 'idea') {
+      const t = a === 'notice' ? prompt('Aviso para todos (deixa vazio para retirar o aviso):') : null;
+      if (a === 'notice' && t === null) return;
+      try {
+        if (a === 'idea') { await rpc('admin_feedback', { apagar: Number(b.dataset.id) }); panel(); }
+        else { await rpc('set_notice', { texto: t }); app.showToast('Aviso atualizado.', 'success'); }
+      } catch (err) { app.showToast(err.message, 'error'); }
       return;
     }
     let texto = '';

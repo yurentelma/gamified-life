@@ -4,7 +4,7 @@
    em segundo plano (stale-while-revalidate) e fallback de rede.
    ═══════════════════════════════════════════════════════════ */
 
-const CACHE_NAME = 'gamified-life-v20';
+const CACHE_NAME = 'gamified-life-v28';
 const APP_SHELL = [
   './',
   './index.html',
@@ -14,6 +14,12 @@ const APP_SHELL = [
   './fit.js',
   './sync.js',
   './admin.js',
+  './social.js',
+  './amigos.js',
+  './perfil.js',
+  './desafios.js',
+  './comunidade.js',
+  './hub.js',
   './limpar.js',
   './produtividade.js',
   './manifest.json',
