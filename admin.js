@@ -107,6 +107,7 @@
       el.innerHTML = `<div style="max-width:480px;margin:auto">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">🛡️ Administração</h2><button class="icon-btn" data-g="close" aria-label="Fechar" style="color:#fff">✕</button></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">${stat(d.total, 'Contas')}${stat(d.novos7, 'Novas em 7 dias')}${stat(d.hoje, 'Ativas em 24 h')}${stat(d.ativos7, 'Ativas em 7 dias')}</div>
+        <button class="btn btn-block" data-g="aikey" style="margin-bottom:8px">🤖 Chave da IA partilhada</button>
         <button class="btn btn-block" data-g="welcome">✉️ Mudar boas-vindas</button>
         <button class="btn btn-primary btn-block" data-g="${d.enabled ? 'off' : 'on'}" style="margin-top:8px">${d.enabled ? 'Desativar a app' : 'Ativar a app'}</button>
         <button class="btn btn-block" data-g="notice" style="margin-top:8px">📣 Enviar aviso a todos</button>
@@ -173,6 +174,13 @@
         if (a === 'idea') { await rpc('admin_feedback', { apagar: Number(b.dataset.id) }); panel(); }
         else { await rpc('set_notice', { texto: t }); app.showToast('Aviso atualizado.', 'success'); }
       } catch (err) { app.showToast(err.message, 'error'); }
+      return;
+    }
+    if (a === 'aikey') {
+      const k = prompt('Cola uma chave Gemini ou Groq para os teus amigos (vazio para remover):');
+      if (k === null) return;
+      try { await rpc('set_ai_key', { chave: k }); app.showToast(k.trim() ? 'IA partilhada ligada.' : 'Chave removida.', 'success'); }
+      catch { app.showToast('Não guardou. Confirma o ia.sql e a chave.', 'error'); }
       return;
     }
     let texto = '';

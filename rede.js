@@ -8,7 +8,7 @@
   };
   let tab = 'home', query = '';
   const btn = (a, label, id = '', main) => `<button class="btn ${main ? 'btn-primary' : ''}" data-s="${a}" data-id="${id}">${label}</button>`;
-  const card = h => `<div style="padding:14px;margin:10px 0;border-radius:18px;background:#1a1a2e;overflow-wrap:anywhere">${h}</div>`;
+  const card = h => `<div class="gl-card">${h}</div>`;
   const face = u => `<span style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#6c5ce7;font-size:20px">${esc(u.avatar || '🙂')}</span>`;
   const person = u => card(`<div data-perfil="${u.id}" style="display:flex;gap:10px;align-items:center;cursor:pointer">${face(u)}<div><b>${esc(u.name)}</b><br><small>Nível ${esc(u.level || 1)}</small></div></div><div style="margin-top:8px">${
     u.status === 'none' ? btn('add', '➕ Adicionar', u.id, true) : u.status === 'sent' ? '<small>Pedido enviado </small>' + btn('remove', 'Cancelar', u.id)

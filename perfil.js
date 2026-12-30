@@ -12,7 +12,7 @@
   const $ = id => document.getElementById(id);
   const face = p => p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover">` : '<div style="font-size:64px">🙂</div>';
   const stats = p => card(`Nível <b>${esc(p.level || 1)}</b>${p.xp != null ? `<br>XP total <b>${p.xp}</b>` : ''}${p.days != null ? `<br>Dias de acesso <b>${p.days}</b>` : ''}`);
-  const check = (id, on, label) => `<label style="display:block;margin:10px 0"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> ${label}</label>`;
+  const check = (id, on, label) => `<label style="display:flex;justify-content:space-between;align-items:center;padding:14px;margin:8px 0;border-radius:16px;background:#1a1a2e">${label}<input type="checkbox" id="${id}" ${on ? 'checked' : ''} style="width:22px;height:22px;accent-color:#6c5ce7"></label>`;
 
   async function draw() {
     let el = $('perfil');
@@ -29,7 +29,7 @@
           <label>Foto (máximo 1 MB)<input type="file" id="p-file" accept="image/*"></label>${p.photo ? btn('nophoto', 'Remover foto') : ''}
           <textarea id="p-bio" class="input-field" maxlength="160" placeholder="Sobre mim">${esc(p.bio)}</textarea>
           ${check('p-vis', p.visible, 'Perfil visível aos outros')}${check('p-xp', p.show_xp, 'Mostrar XP')}${check('p-days', p.show_days, 'Mostrar dias de acesso')}
-          <small>O administrador pode ver o teu perfil.</small><button class="btn btn-primary btn-block" data-p="save">Guardar</button>${btn('people', 'Ver outros perfis')}`;
+          <button class="btn btn-block" data-perfil="">👁️ Ver o meu cartão</button><button class="btn btn-primary btn-block" data-p="save">Guardar</button>${btn('people', 'Ver outros perfis')}`;
       } else if (view === 'people') {
         const list = await rpc('people', { busca: arg || '' });
         h = `<input id="p-q" class="input-field" placeholder="Procurar nome">${btn('search', 'Procurar')}` + list.map(u => card(`<b>${esc(u.name)}</b> · Nível ${esc(u.level || 1)} ${btn('open', 'Ver', u.id)}`)).join('');

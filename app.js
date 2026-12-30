@@ -3334,7 +3334,7 @@ const app = {
         duration: p.workTime,
         notes: 'Pomodoro'
       });
-      if (this.data.studySessions.length > 20) this.data.studySessions.length = 20;
+      if (this.data.studySessions.length > 3000) this.data.studySessions.length = 3000;
       this.pomodoroFocusStartedAt = null;
 
       let subject = null;
@@ -3477,7 +3477,7 @@ const app = {
         duration: durationMin,
         notes: ''
       });
-      if (this.data.studySessions.length > 20) this.data.studySessions.length = 20;
+      if (this.data.studySessions.length > 3000) this.data.studySessions.length = 3000;
 
       let subject = null;
       let xpAreaId = areaId;
@@ -3700,7 +3700,7 @@ const app = {
       id: this.generateId(), areaId, subjectId, date: refDate.toISOString(),
       startTime: '', endTime: '', duration, notes: notes || 'Registro manual'
     });
-    if (this.data.studySessions.length > 20) this.data.studySessions.length = 20;
+    if (this.data.studySessions.length > 3000) this.data.studySessions.length = 3000;
 
     let subject = null;
     let xpAreaId = areaId;
@@ -5123,7 +5123,7 @@ const app = {
       </div>
 
       <div class="app-footer">
-        <div class="app-footer-name">Gamified Life v1</div>
+        <div class="app-footer-name">Gamified Life v34</div>
         <div class="app-footer-dev">Desenvolvido por Yuren Mathe</div>
       </div>
     `;
@@ -6543,7 +6543,7 @@ const app = {
       date: new Date().toISOString(), startTime: block.startTime, endTime: block.endTime,
       duration, notes: 'Plano de Estudos'
     });
-    if (this.data.studySessions.length > 20) this.data.studySessions.length = 20;
+    if (this.data.studySessions.length > 3000) this.data.studySessions.length = 3000;
 
     const xp = Math.max(5, Math.round(duration * 3));
     this.addXp(xp, block.areaId || null);
@@ -7380,7 +7380,7 @@ const app = {
       id: this.generateId(), areaId: session.areaId || null, subjectId: session.subjectId || null,
       date: new Date().toISOString(), startTime: '', endTime: '', duration: session.duration, notes: 'Sessão de Foco (Planejamento)'
     });
-    if (this.data.studySessions.length > 20) this.data.studySessions.length = 20;
+    if (this.data.studySessions.length > 3000) this.data.studySessions.length = 3000;
 
     this.addXp(session.xp, session.areaId || null);
     this.recoverHp(Math.min(8, Math.round(session.duration / 12)));

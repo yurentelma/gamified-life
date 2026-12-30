@@ -2139,3 +2139,12 @@ body.light-mode .login-stars { opacity: 0.25; }
 
   .header-name { font-size: 14.5px; }
 }
+
+/* Área social */
+#rede, #perfil, #desafios, #comunidade, #hub, #ranking { background: radial-gradient(circle at 20% -5%, #2b2160 0, #0f0f1a 340px) !important; }
+#rede .gl-card { background: linear-gradient(160deg, #1f1f38, #1a1a2e); border: 1px solid rgba(139,124,246,.18); border-radius: 22px; padding: 16px; margin: 14px 0; box-shadow: 0 10px 24px rgba(0,0,0,.28); overflow-wrap: anywhere; }
+#rede h3 { font-family: Cinzel, serif; font-size: 15px; margin: 22px 4px 4px; color: #b9b0ff; }
+#rede .btn, #perfil .btn { border-radius: 99px; }
+#rede textarea { min-height: 70px; border-radius: 16px; margin-bottom: 10px; resize: none; }
+#rede nav { border-top: 1px solid rgba(139,124,246,.25); border-radius: 22px 22px 0 0; }
+#rede p { line-height: 1.55; white-space: pre-wrap; }

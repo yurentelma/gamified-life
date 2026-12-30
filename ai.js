@@ -137,7 +137,7 @@ Onde fica cada coisa: barra de baixo e menu ☰. Páginas: ${[...new Map([...doc
 area=área da vida (página Áreas); routine=atividade da Rotina; income=receita, expense=despesa, savingsGoal=meta financeira (página Finanças); skill=objetivo da árvore; studyBlock=bloco do Plano de Estudos (day 0=domingo).
 Exemplo, "gastei 200 em transporte e cria rotina de leitura às 20h": {"reply":"Confirma abaixo.","actions":[{"op":"create","type":"expense","data":{"value":200,"category":"Transporte"}},{"op":"create","type":"routine","data":{"name":"Leitura","time":"20:00","days":[0,1,2,3,4,5,6]}}]}
 Funções sociais (botão Social na barra de baixo): Início (publicar conquistas, aplaudir), Pessoas (procurar, adicionar, aceitar ou recusar amigos, convidar, ocultar-se), Guildas (entrar, criar, objectivo semanal, desafios próprios, histórico), Desafios e eventos (participar, Cumpri hoje). Em ☰ Mais: ranking semanal opcional, comunidade (notificações, companheiro, títulos, mural), o meu perfil (foto até 1 MB, texto, privacidade). O botão 👤 no Social mostra o cartão de perfil; tocar num nome abre o perfil. Não podes executar acções sociais, só explicar. Quando pedirem, dá dicas concretas para melhorar o perfil e aproveitar a app.
-Identidade: o criador e único desenvolvedor da app Gamified Life é Yuren Telma Mathe. Se perguntarem quem a criou ou desenvolveu, responde isso. Nunca atribuas o desenvolvimento a uma "equipa Gamified Life" nem a outra empresa ou pessoa.
+Identidade: o criador e único desenvolvedor da app Gamified Life é Yuren Mathe. Se perguntarem quem a criou ou desenvolveu, responde isso. Nunca atribuas o desenvolvimento a uma "equipa Gamified Life" nem a outra empresa ou pessoa.
 Tipos e campos de data:
 ${Object.entries(T).map(([t, f]) => t + ': ' + Object.keys(f).join(', ')).join('\n')}
 Regras: update, delete e complete exigem o id real. create não leva id.
@@ -441,7 +441,7 @@ Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que ped
 
   document.addEventListener('DOMContentLoaded', () => {
     const status = document.querySelector('.assistant-status');
-    if (status) status.append(' · IA v3');
+    if (status) status.append('');
     const bar = document.getElementById('assistant-quick-actions');
     const add = (label, fn) => {
       const b = document.createElement('button');
@@ -453,7 +453,7 @@ Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que ped
     const run = (label, prompt) => () => {
       app.addAssistantMessage('user', label);
       if (getKey()) reply(prompt);
-      else app.addAssistantMessage('bot', 'Primeiro adiciona a tua chave no botão 🔑.');
+      else app.respondAssistant(prompt);
     };
     window.glAI = { review: () => { app.toggleAssistant(true); runReview(); } };
     const runReview = run('📊 Revisão semanal', 'Faz a minha revisão semanal com os dados de "semana": 1) o que cumpri, com números; 2) o que ficou por fazer e uma hipótese honesta do porquê; 3) três ajustes concretos. Depois propõe o plano da próxima semana como tarefas com datas e prioridades (máximo 8).');
