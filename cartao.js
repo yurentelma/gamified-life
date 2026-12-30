@@ -14,6 +14,8 @@
       const s = await glSync.api('/rest/v1/rpc/stats', { method: 'POST', body: { alvo: id || glSync.user().id } });
       if (s.ok) extra = await s.json();
     } catch { falha = 'Sem internet.'; }
+    let chefe = false;
+    if (p) try { const r = await glSync.api('/rest/v1/rpc/is_admin_id', { method: 'POST', body: { u: p.id } }); chefe = r.ok && await r.json() === true; } catch {}
     const close = '<button class="icon-btn" aria-label="Fechar" onclick="document.getElementById(\'cartao\').remove()" style="position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));color:#fff">✕</button>';
     if (!p) { el.innerHTML = close + `<p style="padding:60px 20px">${falha ? 'Não carregou: ' + esc(falha) : 'Este perfil é privado.'}</p>`; return; }
     const stat = (i, n, t) => n == null ? '' : `<div style="background:#1a1a2e;border-radius:18px;padding:14px;text-align:center"><div style="font-size:24px;font-weight:800">${i} ${n}</div><small>${t}</small></div>`;
@@ -24,10 +26,10 @@
     const partilha = mine && extra ? `<button class="btn btn-block" id="partilha">${extra.share ? '👁️ Estudo visível aos amigos' : '🔒 Estudo só para ti (tocar para partilhar)'}</button>` : '';
     const max = Math.max(1, ...(p.weeks || []));
     const badges = [[p.best >= 7, '🔥 Semana de fogo'], [p.best >= 30, '🏆 Mês imparável'], [p.level >= 5, '⭐ Nível 5+'], [p.friends >= 3, '🤝 Sociável'], [p.guilds.length >= 2, '🛡️ Explorador']].filter(b => b[0]);
-    el.innerHTML = close + `<div style="background:linear-gradient(135deg,#6c5ce7,#00cec9);height:140px"></div>
+    el.innerHTML = close + `<div style="background:linear-gradient(135deg,${chefe ? '#f6c453,#d97706' : '#6c5ce7,#00cec9'});height:140px"></div>
       <div style="max-width:480px;margin:-56px auto 0;padding:0 16px;text-align:center">
       ${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:112px;height:112px;border-radius:50%;object-fit:cover;border:5px solid #0f0f1a">` : `<div style="width:112px;height:112px;margin:auto;border-radius:50%;background:#1a1a2e;border:5px solid #0f0f1a;display:grid;place-items:center;font-size:52px">${esc(p.avatar || '🙂')}</div>`}
-      <h2 style="font-family:Cinzel,serif;margin:8px 0 0">${esc(p.name)}</h2><p style="color:#00cec9">Nível ${esc(p.level || 1)}</p><p style="white-space:pre-wrap">${esc(p.bio)}</p>
+      <h2 style="font-family:Cinzel,serif;margin:8px 0 0">${esc(p.name)}</h2><p style="color:#00cec9">${chefe ? '<b style="color:#f6c453">👑 Administrador</b><br>' : ''}Nível ${esc(p.level || 1)}</p><p style="white-space:pre-wrap">${esc(p.bio)}</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${stat('🔥', p.streak, 'Dias seguidos')}${stat('✦', p.xp, 'XP total')}${stat('📅', p.days, 'Dias de acesso')}${stat('🏅', p.best, 'Melhor sequência')}${stat('🤝', p.friends, 'Amigos')}</div>
       ${estudo}${partilha}
       ${p.weeks ? box(`<b>XP nas últimas 6 semanas</b><div style="display:flex;gap:8px;height:100px;align-items:flex-end;margin-top:10px">${p.weeks.map(x => `<div style="flex:1"><small>${x}</small><div style="height:${Math.round(x / max * 70) + 3}px;background:#8b7cf6;border-radius:6px"></div></div>`).join('')}</div>`) : ''}

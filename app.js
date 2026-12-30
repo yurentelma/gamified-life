@@ -5123,7 +5123,7 @@ const app = {
       </div>
 
       <div class="app-footer">
-        <div class="app-footer-name">Gamified Life v34</div>
+        <div class="app-footer-name">Gamified Life v35</div>
         <div class="app-footer-dev">Desenvolvido por Yuren Mathe</div>
       </div>
     `;
