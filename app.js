@@ -5123,7 +5123,7 @@ const app = {
       </div>
 
       <div class="app-footer">
-        <div class="app-footer-name">Gamified Life v35</div>
+        <div class="app-footer-name">Gamified Life v36</div>
         <div class="app-footer-dev">Desenvolvido por Yuren Mathe</div>
       </div>
     `;
@@ -5402,6 +5402,7 @@ const app = {
         const overdueCount = this.data.tasks.filter(t => t.status !== 'completed' && t.dueDate && new Date(t.dueDate) < today0).length;
 
         let greeting = `Olá, ${name}! 👋`;
+        if (!localStorage.getItem('gl_chat')) greeting += `\n\nÉ a tua primeira vez aqui. **Posso criar coisas na app por ti**: áreas, rotina, tarefas, hábitos, metas, plano de estudos e finanças.\n\n• Conta-me quem és e o que queres alcançar.\n• Pede: “monta a minha rotina e cria tudo”.\n• Confirmas num só botão antes de eu mudar algo.`;
         if (this.data.loginStreak.current > 1) {
           greeting += ` Você está com ${this.data.loginStreak.current} dias de sequência de login — continue assim!`;
         }

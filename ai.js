@@ -146,7 +146,7 @@ Para usar um item criado na mesma resposta, dá-lhe um "ref" (ex.: "a1") e usa e
 Datas AAAA-MM-DD, horas HH:MM, monthKey AAAA-MM, days é lista de 0 (domingo) a 6, priority alta|media|baixa. Em planMission podes indicar group: critical|normal|extra.
 "complete" serve para task, habit, routine, goal, mission, skillMission e studyBlock.
 Se a mensagem for uma ideia ou tarefa curta (talvez ditada por voz), organiza-a: cria o item certo com a área mais adequada e a data, se for mencionada. Em task, repeat pode ser daily, weekly ou monthly.
-Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que pedirem claramente. Nunca digas que já fizeste: o utilizador confirma num botão.`;
+Só preenche actions quando pedirem mudanças; máximo 60. Quando pedirem um plano, uma rotina ou várias coisas, devolve logo TODAS as acções numa só resposta (áreas com ref, e rotina, hábitos e tarefas ligados a elas). Se pedirem para colocar na app algo que sugeriste, cria-o. Nunca digas que não consegues. Só apagues o que pedirem claramente. Nunca digas que já fizeste: o utilizador confirma num botão.`;
 
   const fail = status => new Error(status === 429 ? 'Limite gratuito atingido. Tenta mais tarde.'
     : status === 413 ? 'O pedido é grande demais para o limite gratuito.'
@@ -171,7 +171,7 @@ Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que ped
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getKey()}` },
         body: JSON.stringify({ model, messages, response_format: { type: 'json_object' },
-          reasoning_effort: 'low', max_completion_tokens: 2500 }),
+          reasoning_effort: 'low', max_completion_tokens: 3500 }),
         signal: AbortSignal.timeout(45000)
       });
       status = res.status;
@@ -186,7 +186,24 @@ Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que ped
     throw fail(status);
   }
 
+  // IA partilhada: mesmas acções, através do Supabase
+  async function askShared(text) {
+    const k = 'gl_ai_consent:' + glSync.user().id;
+    if (localStorage.getItem(k) === null)
+      localStorage.setItem(k, window.confirm('Permites que o assistente veja os teus dados da app (incluindo finanças e diário) para te ajudar? São enviados ao serviço de IA.') ? '1' : '0');
+    const dados = localStorage.getItem(k) === '1' ? '\nDADOS: ' + context(5000) : '\nO utilizador não partilhou os dados: podes criar itens, mas não alterar nem apagar os existentes.';
+    const mensagens = [...history.slice(-4).map(m => [m.role === 'model' ? 'bot' : 'user', m.parts[0].text.slice(0, 2000)]), ['user', text]];
+    const res = await glSync.api('/rest/v1/rpc/ask_ai2', { method: 'POST', body: { sistema: SYSTEM + dados, mensagens } });
+    if (!res.ok) throw new Error('A IA partilhada não respondeu (erro ' + res.status + ').');
+    const j = await res.json();
+    if (j.error) throw new Error(j.error);
+    const out = JSON.parse(j.reply);
+    remember(text, j.reply);
+    return out;
+  }
+
   async function ask(text) {
+    if (!getKey()) return askShared(text);
     if (getKey().startsWith('gsk_')) return askGroq(text);
     const body = JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM + '\nDADOS: ' + context(60000) }] },
@@ -391,7 +408,7 @@ Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que ped
       app.hideAssistantTyping();
       app.addAssistantMessage('bot', out.reply || 'Sem resposta.');
       const asked = [].concat(out.actions || []).filter(Boolean);
-      const actions = asked.map(normalize).filter(a => T[a.type]).slice(0, 25);
+      const actions = asked.map(normalize).filter(a => T[a.type]).slice(0, 60);
       if (asked.length && !actions.length) app.addAssistantMessage('bot', 'Não percebi a alteração proposta. Reformula o pedido, por favor.');
       if (actions.length) offer(actions);
     } catch (e) {
@@ -405,7 +422,7 @@ Só preenche actions quando pedirem mudanças; máximo 25. Só apagues o que ped
 
   // Botões rápidos continuam locais; o texto livre vai para a IA (se houver chave).
   const local = app.respondAssistant.bind(app);
-  app.respondAssistant = (input, isIntent) => (isIntent || !getKey()) ? local(input, isIntent) : reply(input);
+  app.respondAssistant = (input, isIntent) => (isIntent || (!getKey() && !window.glSync?.user())) ? local(input, isIntent) : reply(input);
 
   // Botão de instalação, para quando o navegador não mostra o ícone na barra de endereço
   let installEvent = null;

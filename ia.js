@@ -27,22 +27,6 @@
   const show = app.addAssistantMessage.bind(app);
   app.addAssistantMessage = (role, text) => { show(role, text); if (role === 'bot') format(document.getElementById('assistant-messages').lastElementChild); };
 
-  const previous = app.respondAssistant.bind(app);
-  app.respondAssistant = async (input, isIntent) => {
-    if (isIntent || localStorage.getItem('gl_ai_key') || !glSync.user()) return previous(input, isIntent);
-    app.showAssistantTyping();
-    let text = 'Sem internet ou a IA partilhada não está configurada.', ok = false;
-    try {
-      const chat = JSON.parse(localStorage.getItem('gl_chat') || '[]');
-      const messages = chat.at(-1)?.[1] === input ? chat : [...chat, ['user', input]];
-      const s = stats(), context = JSON.stringify({ nivel: app.data.player.level, minutosEstudo: s.total, minutosSemana: s.week, porDisciplina: s.subjects, tarefasFeitas: s.tasks, habitos: s.habits });
-      const r = await glSync.api('/rest/v1/rpc/ask_ai', { method: 'POST', body: { mensagens: messages.slice(-6), contexto: context } });
-      const j = await r.json(); ok = !!j.reply; text = j.reply || j.error || text;
-    } catch {}
-    app.hideAssistantTyping();
-    app.addAssistantMessage('bot', text);
-    if (!ok) previous(input); // o assistente local responde sempre, sem limite
-  };
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.assistant-bubble.bot').forEach(format);
     setTimeout(sync, 3000); setInterval(sync, 60000);
